@@ -32,6 +32,10 @@ vulnerabilidades, dinâmica, ≥ 2 modelos do curso, resposta de política, cont
 | Composição da dívida por indexador (dez/1994–99) | Relatórios Anuais do BC | transcrito | % |
 | IPCA 12 meses / PIB crescimento real anual | SGS/BCB | 13522 / 7326 | % |
 | Cronologia de política (FMI, BIS) | memorandos e comunicados | transcrito, com fonte por linha | — |
+| Cronologia da crise (eventos) | FMI/IEO (2003), Ap. A3.2; Relatórios Anuais BCB | `referencias/fontes_fmi/cronologia_eventos.csv` | — |
+| Transações correntes mensal / 12m % PIB (BPM6) | Ipeadata | BPAG12_TC12 / BPAG12_TCPIB12 | US$ mi / % PIB |
+| Base monetária restrita, fim de período | Ipeadata | BM12_M0N12 | R$ milhões |
+| Dívida externa (total, MLP, CP), exportações, amortizações (1994–99) | Relatórios Anuais do BC | `referencias/fontes_externo/divida_externa_bp_1994_1999.csv` | US$ milhões |
 
 ⚠️ **Fiscal só existe para Governo Federal + BC antes de 2001** no SGS/Ipeadata
 (o consolidado começa em 2001-02). O consolidado anual está nos Relatórios Anuais.
@@ -40,14 +44,14 @@ vulnerabilidades, dinâmica, ≥ 2 modelos do curso, resposta de política, cont
 
 | Bloco do enunciado | Script | Estado |
 |---|---|---|
-| 1. Contexto pré-crise | `10_fiscal.py`, `20_divida_prazo_composicao.py` | fiscal e dívida feitos; falta posição externa |
-| 2. Vulnerabilidades | `10_fiscal.py` (hiato fiscal), `20_...` (prazo/indexação) | falta reservas × dívida externa de curto prazo |
-| 3. Dinâmica da crise | `30_markov_juros.py`, `32_pressao_cambial.py` | falta cronologia documentada |
-| 4. Interpretação teórica | `30`/`31` (2ª geração); `10` (1ª geração) | falta teste explícito de 1ª geração |
+| 1. Contexto pré-crise | `10_fiscal.py`, `20_divida_prazo_composicao.py`, `15_posicao_externa.py` | feito (fiscal, dívida, conta corrente) |
+| 2. Vulnerabilidades | `10_fiscal.py` (hiato fiscal), `20_...` (prazo/indexação), `15_...` (Greenspan-Guidotti) | feito |
+| 3. Dinâmica da crise | `30_markov_juros.py`, `32_pressao_cambial.py`, `35_cronologia.py` + `referencias/fontes_fmi/cronologia_eventos.csv` | feito |
+| 4. Interpretação teórica | `30`/`31` (2ª geração); `33_primeira_geracao.py` (1ª geração: monetização, compensação, cobertura) | feito |
 | 5. Resposta de política | `50_resposta_politica.py` + `referencias/fontes_fmi/cronologia_politica.csv` | feito (FMI, BIS, flutuação, metas, custos) |
 | 6. Contrafactual | `40_contrafactual.py` + simulador em `app/`; `60_controle_sintetico.py` (custos do colapso) | feito; controle sintético não significativo (p = 0,62) |
 
-Rodar tudo: `./rodar_tudo.sh`. Publicar o app no shinyapps.io: `./publicar_app.sh`.
+Relatório escrito: `relatorio/relatorio.qmd` → PDF (lualatex). Rodar tudo: `./rodar_tudo.sh`. Publicar o app no shinyapps.io: `./publicar_app.sh`.
 
 - SGS: `api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados` (janelas de até 10 anos)
 - Ipeadata: `ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='...')`

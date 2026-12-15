@@ -16,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from shiny import App, render, ui  # noqa: E402
+from shiny import App, reactive, render, ui  # noqa: E402
 
 AQUI = Path(__file__).parent
 m = pd.read_csv(AQUI / "dados" / "contrafactual_base.csv", index_col=0, parse_dates=True)
@@ -52,6 +52,24 @@ def simular(superavit=None, inicio="1996-01", sens98=B98, teto_selic=None):
 OBS = simular()
 TETO_MAX = int(np.ceil(m.loc[DEFESA, "selic"].max()))  # acima disso o teto não corta nada
 
+texto_intro = ui.markdown(f"""
+### Para que serve
+
+Responde ao item 6 do enunciado: **que política teria evitado ou suavizado a crise?** O simulador
+refaz, mês a mês, a conta da dívida do governo federal de 1996 a 1999. Você muda **uma decisão de
+política** e ele mostra onde a dívida teria chegado, mantendo todo o resto como aconteceu.
+
+### Como usar
+
+1. **Clique em um cenário pronto** (botões à esquerda) ou mexa nas alavancas embaixo deles.
+2. **Compare as linhas** no gráfico: a escura é o que aconteceu, a vermelha tracejada é o seu cenário.
+3. **Leia a frase e a tabela** embaixo: quanto a dívida seria maior ou menor, em pontos do PIB.
+
+As três alavancas são as três respostas possíveis à pergunta do trabalho: **fiscal** (o governo
+poupar mais), **composição da dívida** (dívida menos atrelada à Selic) e **juros** (o BC não subir
+tanto a Selic nas crises da Ásia e da Rússia).
+""")
+
 texto_metodo = ui.markdown(f"""
 **Como funciona.** A simulação reproduz a dívida líquida federal observada mês a mês
 (1996–1999) e troca só o que você mudar. Selic, câmbio, crescimento e ajustes
@@ -77,19 +95,32 @@ app_ui = ui.page_navbar(
         "Simulador do contrafactual",
         ui.layout_sidebar(
             ui.sidebar(
-                ui.input_switch("usa_primario", "Fixar o superávit primário", value=False),
-                ui.input_slider("primario", "Superávit primário (% do PIB)",
+                ui.tags.b("Cenários prontos"),
+                ui.input_action_button("c0", "O que aconteceu", class_="btn-outline-secondary btn-sm"),
+                ui.input_action_button("c1", "Ajuste fiscal desde 1996", class_="btn-outline-success btn-sm"),
+                ui.input_action_button("c2", "Dívida menos atrelada à Selic", class_="btn-outline-warning btn-sm"),
+                ui.input_action_button("c3", "Sem subir os juros nas crises", class_="btn-outline-primary btn-sm"),
+                ui.tags.hr(),
+                ui.tags.b("Alavanca 1 · Fiscal"),
+                ui.input_switch("usa_primario", "Ligar o ajuste fiscal", value=False),
+                ui.input_slider("primario", "Superávit primário por ano (% do PIB; em 1999 foi "
+                                f"{S99:.1f}%)".replace(".", ","),
                                 min=-1, max=4, value=round(S99, 1), step=0.1),
-                ui.input_select("inicio", "A partir de",
+                ui.input_select("inicio", "Começando em",
                                 {"1996-01": "jan/1996", "1997-01": "jan/1997",
                                  "1997-11": "nov/1997 (Ásia)", "1998-09": "set/1998 (Rússia)"}),
-                ui.input_slider("sens", "Sensibilidade do custo da dívida à Selic em 1998",
+                ui.tags.b("Alavanca 2 · Dívida atrelada à Selic"),
+                ui.input_slider("sens", f"Quanto a dívida encarece com a Selic em 1998 "
+                                f"({B98:.2f} = como foi; {B95:.2f} = como em 1995–97)".replace(".", ","),
                                 min=0.0, max=0.6, value=round(B98, 2), step=0.01),
-                ui.input_slider("teto", "Teto da Selic na defesa, nov/97–dez/98 "
-                                "(% a.a.; 46 = sem teto)", min=15, max=TETO_MAX,
+                ui.tags.b("Alavanca 3 · Juros nas crises"),
+                ui.input_slider("teto", "Limite para a Selic de nov/97 a dez/98 "
+                                f"(% ao ano; {TETO_MAX} = sem limite)", min=15, max=TETO_MAX,
                                 value=TETO_MAX, step=1),
-                width=340,
+                width=360,
             ),
+            texto_intro,
+            ui.output_ui("frase"),
             ui.output_plot("grafico", height="360px"),
             ui.output_plot("contribuicoes", height="250px"),
             ui.output_ui("resumo"),
@@ -102,6 +133,49 @@ app_ui = ui.page_navbar(
 
 
 def server(input, output, session):
+    def aplica(usa=False, prim=round(S99, 1), ini="1996-01", sens=round(B98, 2), teto=TETO_MAX):
+        ui.update_switch("usa_primario", value=usa)
+        ui.update_slider("primario", value=prim)
+        ui.update_select("inicio", selected=ini)
+        ui.update_slider("sens", value=sens)
+        ui.update_slider("teto", value=teto)
+
+    @reactive.effect
+    @reactive.event(input.c0)
+    def _c0():
+        aplica()
+
+    @reactive.effect
+    @reactive.event(input.c1)
+    def _c1():
+        aplica(usa=True)
+
+    @reactive.effect
+    @reactive.event(input.c2)
+    def _c2():
+        aplica(sens=round(B95, 2))
+
+    @reactive.effect
+    @reactive.event(input.c3)
+    def _c3():
+        aplica(teto=int(round(REF)))
+
+    @render.ui
+    def frase():
+        cf, o = cenario().loc["1998-12-01"], OBS.loc["1998-12-01"]
+        dif = cf - o
+        n = lambda v: f"{v:.1f}".replace(".", ",")
+        if abs(dif) < 0.05:
+            txt = (f"Sem mudança: a dívida termina 1998 em <b>{n(o)}% do PIB</b>, como aconteceu. "
+                   "Escolha um cenário ou mexa numa alavanca.")
+        else:
+            lado = "abaixo" if dif < 0 else "acima"
+            txt = (f"No seu cenário, a dívida terminaria 1998 em <b>{n(cf)}% do PIB</b>, "
+                   f"<b>{n(abs(dif))} pontos {lado}</b> dos {n(o)}% observados.")
+        return ui.HTML("<div style='font-size:1.15em; padding:.6em .9em; margin:.4em 0; "
+                       "background:#E7F4FB; border-left:4px solid #1CA0D8; border-radius:6px'>"
+                       + txt + "</div>")
+
     def alavancas():
         return dict(
             superavit=input.primario() if input.usa_primario() else None,

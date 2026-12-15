@@ -1,0 +1,474 @@
+---
+title: "Brasil, 1999: por que a banda cambial caiu?"
+subtitle: "Reservas, juros e política fiscal no colapso do regime de bandas"
+author: "Vítor Wilher"   # TODO: incluir o nome da dupla
+date: today
+date-format: long
+lang: pt
+abstract: |
+  Este trabalho investiga por que o regime de bandas cambiais brasileiro entrou em colapso
+  em janeiro de 1999 e qual foi o papel das reservas, dos juros e da política fiscal.
+  Quatro evidências organizam a resposta. Primeiro, o fundamento fiscal não acompanhou a âncora
+  cambial: o superávit primário do Governo Federal e do Banco Central ficou perto de zero em
+  1995--98, a dívida líquida federal subiu de 12,2% para 22,9% do PIB e a função de reação de
+  Bohn não mostra resposta do primário à dívida antes de 1999. Segundo, o modelo de primeira
+  geração no sentido estrito, com déficit financiado por moeda, não descreve o caso: o crédito
+  doméstico líquido do Banco Central foi negativo em todos os meses do regime, e a causalidade
+  de Granger vai das reservas para o crédito (esterilização), não o contrário. Terceiro, um
+  Markov-switching na expectativa de desvalorização embutida nos juros identifica dois regimes,
+  um calmo e um de ataque (LR = 129; p bootstrap = 0,002). Ásia e Rússia levaram os juros ao
+  regime de ataque, e a dívida indexada à Selic dobrou o custo fiscal de cada defesa. Quarto, a
+  vulnerabilidade decisiva estava na liquidez: as reservas cobriam a base monetária, mas só 62%
+  das obrigações externas dos doze meses seguintes e 15% do passivo doméstico amplo. Depois do
+  acordo com o FMI, a pressão saiu dos juros e passou às reservas, até a flutuação. Um
+  contrafactual contábil sugere que o primário de 1999, se adotado desde 1996, teria mantido a
+  dívida 7 p.p. do PIB abaixo da observada; eliminar as defesas com juros mudaria menos de 1 p.p.
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    fontsize: 11pt
+    pdf-engine: lualatex
+    geometry:
+      - margin=2.5cm
+    number-sections: true
+    toc: true
+    toc-depth: 2
+    colorlinks: true
+    fig-pos: "H"
+    tbl-cap-location: top
+    include-in-header:
+      text: |
+        \usepackage{amsmath,amssymb}
+        \usepackage{booktabs}
+        \usepackage{colortbl}
+        \usepackage{float}
+        \usepackage{etoolbox}
+        \definecolor{cinzacab}{gray}{0.82}
+        \definecolor{cinzalin}{gray}{0.94}
+        \AtBeginEnvironment{longtable}{\footnotesize\rowcolors{2}{white}{cinzalin}}
+        \let\amtoprule\toprule
+        \renewcommand{\toprule}{\amtoprule\rowcolor{cinzacab}}
+        \setlength{\aboverulesep}{0pt}
+        \setlength{\belowrulesep}{0pt}
+        \newcommand{\fonte}[1]{\par\vspace{-0.6em}{\footnotesize\textit{Fonte:} #1}\par\medskip}
+    classoption: [table]
+bibliography: referencias.bib
+link-citations: true
+crossref:
+  fig-prefix: "Figura"
+  tbl-prefix: "Tabela"
+  sec-prefix: "Seção"
+---
+
+# Introdução {#sec-intro}
+
+Em 13 de janeiro de 1999 o Banco Central trocou de presidente e substituiu a banda estreita por
+uma "banda diagonal endógena" com limites de R\$ 1,20 a R\$ 1,32 por dólar (Comunicado 6.560).
+Dois dias depois anunciou que não interviria mais no mercado de câmbio (Comunicado 6.563), e em
+18 de janeiro formalizou a flutuação [@bcb1998, cap. V; @ieo2003, Ap. A3.2]. Terminava assim
+a âncora cambial que, desde o Plano Real, havia derrubado a inflação.
+
+A pergunta do trabalho é a do enunciado: **por que o regime de bandas entrou em colapso e qual
+foi o papel das reservas, dos juros e da política fiscal?** A resposta que os dados sustentam
+tem três partes.
+
+1. **O fiscal foi a causa de fundo.** O primário ficou perto de zero e a dívida pública quase
+   dobrou em proporção do PIB. Isso não aconteceu pela emissão de moeda, que é o mecanismo do
+   modelo de primeira geração clássico, mas pela acumulação de dívida indexada à Selic e ao câmbio.
+2. **Os juros foram o instrumento de defesa e o canal de transmissão.** Cada choque externo
+   (Ásia, Rússia) levou o mercado a um regime de ataque, e o Banco Central respondeu com juros.
+   Com a dívida presa à Selic, cada defesa piorava o fundamento fiscal: é a lógica de custo da
+   defesa dos modelos de segunda geração [@obstfeld1994; @obstfeld1996].
+3. **As reservas compraram tempo.** Elas cobriam com folga a base monetária, mas não as
+   obrigações externas de curto prazo nem o passivo doméstico líquido. Depois do acordo com o FMI
+   (novembro de 1998), a pressão passou dos juros para as reservas até a flutuação.
+
+O trabalho segue o roteiro do enunciado. A @sec-contexto descreve o contexto pré-crise, e a
+@sec-vulnerabilidades as vulnerabilidades. A @sec-dinamica reconstrói a dinâmica da crise com
+uma cronologia documentada. A @sec-teoria confronta os dados com dois modelos do curso: a
+primeira geração, com um teste explícito, e a segunda, com um Markov-switching. A
+@sec-politica avalia a resposta de política e os custos, e a @sec-contrafactual traz o
+contrafactual. Todo o código, os dados e um simulador do contrafactual estão no repositório do
+trabalho (@sec-reproducao).
+
+# Contexto pré-crise {#sec-contexto}
+
+## Regime cambial e política monetária
+
+De 1995 até janeiro de 1999, o real flutuou dentro de uma banda larga e, na prática, de
+"minibandas" (intrabandas) definidas em leilões de *spread*. O ritmo de desvalorização era de
+cerca de 7,5% ao ano: o Banco Central registra desvalorização de 7,4% em 1997 e 8,3% em 1998
+[@bcb1998, cap. V]. Com inflação doméstica em queda, a âncora exigia juros reais altos para
+atrair o capital que financiava o déficit externo. Os juros, por sua vez, eram a primeira linha
+de defesa em cada choque.
+
+## Política fiscal
+
+O painel fiscal (@fig-fiscal) mostra o problema de fundo. No nível disponível no SGS para o
+período, Governo Federal e Banco Central (o consolidado do setor público só começa em 2001), o
+superávit primário em doze meses foi de 0,5% do PIB em 1995, 0,3% em 1996, um déficit de
+0,25% em 1997 e 0,5% em 1998. A dívida líquida federal subiu de 12,2% do PIB em dezembro de 1995
+para 22,9% em dezembro de 1998. A decomposição da variação da dívida atribui a alta de 1998
+(+5,8 p.p.) sobretudo aos juros (5,0 p.p.).
+
+![Política fiscal do Governo Federal e do Banco Central: NFSP em 12 meses (% do PIB), dívida líquida (% do PIB), decomposição anual da variação da dívida e taxa implícita da dívida contra a Selic.](../saidas/slides/fiscal_painel.png){#fig-fiscal width=100%}
+
+\fonte{BCB/SGS 4468, 4380, 190, 5717, 5750, 5783. Elaboração própria (\texttt{src/10\_fiscal.py}).}
+
+A função de reação fiscal de @bohn1998, $s_t = \alpha + \rho\, d_{t-12} + \varepsilon_t$, mede
+se o primário responde à dívida. Em 1995--98, $\hat\rho = 0{,}125$ com erro-padrão HAC de 0,143
+($p = 0{,}38$): não há resposta detectável. Em 1999--2006, $\hat\rho = 0{,}083$ ($p < 0{,}001$),
+com primário médio de 2,1% do PIB. A condição suficiente de sustentabilidade de Bohn só aparece
+nos dados depois do colapso da banda.
+
+## Composição da dívida pública
+
+A @fig-composicao mostra a mudança de composição dos títulos federais em mercado. Os
+prefixados caíram de 61,0% em dezembro de 1996 para 3,5% em dezembro de 1998. No mesmo
+período, os indexados à Selic subiram de 18,6% para 69,1% e os cambiais, de 9,4% para 21,0%
+[@bcb1997; @bcb1998; @bcb1999]. O prazo médio de emissão também encolheu. A cada choque, o
+Tesouro e o Banco Central ofereceram ao mercado o *hedge* que ele pedia, contra juros e contra
+câmbio, e transferiram o risco para o balanço público.
+
+![Composição dos títulos públicos federais por indexador (dezembro, %) e prazo médio de emissão das LTN e LFT.](../saidas/slides/prazo_composicao_divida.png){#fig-composicao width=100%}
+
+\fonte{BCB, Relatórios Anuais 1997--99 (quadros de composição transcritos); SGS 10613 e 10614. Elaboração própria (\texttt{src/20\_divida\_prazo\_composicao.py}).}
+
+## Reservas e posição externa
+
+O déficit em transações correntes cresceu de 2,4% do PIB em 1995 para 4,1% em outubro de 1998,
+no acumulado em doze meses (@fig-externo, à esquerda). Pelos Relatórios Anuais, o déficit de
+1998 foi de US\$ 33,6 bilhões, contra exportações de US\$ 51,1 bilhões. A dívida externa total
+passou de US\$ 159,3 bilhões em 1995 para US\$ 241,6 bilhões em 1998, ou 4,7 vezes as
+exportações (@tbl-externo).
+
+As reservas, no conceito liquidez, chegaram a US\$ 74,7 bilhões em abril de 1998, inflados pela
+entrada de capital que os juros altos atraíam depois da crise asiática. Caíram a US\$ 45,8 bilhões
+em setembro e a US\$ 36,1 bilhões em janeiro de 1999.
+
+# Acumulação de vulnerabilidades {#sec-vulnerabilidades}
+
+## O hiato fiscal e o custo dos juros
+
+O primário que estabilizaria a dívida/PIB em 1998, dados os juros e o crescimento, era de 4,5% do
+PIB. O efetivo foi de 0,5%, um hiato de 4,0 p.p. A indexação torna esse hiato sensível à defesa
+do câmbio. Regredindo a taxa implícita da dívida líquida federal na Selic, a inclinação dobra de
+0,23 em 1995--97 para 0,45 em 1998 (@tbl-custo-juros). Em termos fiscais, cada 10 p.p. de Selic
+passou a custar 0,88% do PIB ao ano em 1998, contra 0,44% antes. A alta de 22,4 p.p. entre agosto
+e outubro de 1998 custou cerca de 2% do PIB ao ano.
+
+{{< include tabelas/tab_custo_juros.md >}}
+
+: Repasse da Selic ao custo da dívida líquida federal (regressão da taxa implícita mensal na Selic, erros HAC) {#tbl-custo-juros}
+
+\fonte{BCB/SGS 4606, 4468, 1178. Elaboração própria (\texttt{src/10\_fiscal.py}).}
+
+## Liquidez externa: a regra de Greenspan-Guidotti
+
+A regra de @greenspan1999 compara as reservas com a dívida externa que vence em doze meses. Os
+Relatórios Anuais da época não publicam a dívida por prazo residual. Aproximamos as obrigações
+dos doze meses seguintes pela dívida de curto prazo (prazo original de até um ano) em dezembro
+mais as amortizações de médio e longo prazo efetivamente pagas no ano seguinte. É uma medida
+*ex post*: em 1999 as amortizações subiram com a própria crise. A cobertura caiu de 1,15 em 1995
+para 0,94 em 1996, 0,77 em 1997 e 0,62 em 1998 (@tbl-externo, @fig-externo). Desde 1996, as
+reservas já não bastavam para atravessar um ano sem acesso ao mercado.
+
+{{< include tabelas/tab_externo.md >}}
+
+: Posição externa em dezembro (US\$ bilhões, exceto razões) {#tbl-externo}
+
+\fonte{BCB, Relatórios Anuais 1997--99 (quadros de endividamento externo e balanço de pagamentos, safra mais recente de cada número); SGS 3546. Elaboração própria (\texttt{src/15\_posicao\_externa.py}).}
+
+![Transações correntes em 12 meses (% do PIB) e reservas comparadas às obrigações externas dos 12 meses seguintes (US\$ bilhões).](../saidas/slides/externo_posicao.png){#fig-externo width=100%}
+
+\fonte{BCB (SGS 3546; Relatórios Anuais 1997--99); Ipeadata (BPAG12\_TCPIB12, BPM6). Elaboração própria.}
+
+## Passivo doméstico: reservas contra a dívida pública
+
+O lado doméstico do balanço conta a mesma história com mais força. As reservas cobriam a base
+monetária de 1,4 a 3,2 vezes (@tbl-cobertura). Contra o passivo doméstico amplo, base mais
+títulos federais em mercado, a cobertura caiu de 0,39 em 1995 para 0,15 em 1998. Contra os
+títulos indexados à Selic e ao câmbio, que são os que um investidor pode converter em dólar
+sem perda de capital, caiu de 1,08 para 0,18. É o argumento de Calvo sobre o passivo líquido
+doméstico: em uma corrida, o estoque relevante não é a moeda, é a dívida de curto prazo.
+
+{{< include tabelas/tab_cobertura.md >}}
+
+: Reservas contra o passivo doméstico, dezembro {#tbl-cobertura}
+
+\fonte{BCB (SGS 1, 3546; Relatórios Anuais 1997--99, composição dos títulos federais fora do BC); Ipeadata (BM12\_M0N12). Reservas convertidas pela PTAX de fim de mês. Elaboração própria (\texttt{src/33\_primeira\_geracao.py}).}
+
+# Dinâmica da crise {#sec-dinamica}
+
+## Cronologia
+
+A @tbl-cronologia reúne os eventos, cada um com fonte documental: a linha do tempo do Escritório
+de Avaliação Independente do FMI [@ieo2003, Ap. A3.2], os Relatórios Anuais do Banco Central e os
+memorandos com o FMI [@fmi1998mep; @fmi1999mep]. As colunas mostram o que aconteceu com
+reservas, Selic e EMBI+ ao redor de cada data. Selic e EMBI+ vão do último dia útil antes do
+evento até 20 dias úteis depois. As reservas usam a série diária a partir de setembro de 1998 e,
+antes disso, a variação no mês do evento. As janelas se sobrepõem e o nível de partida pode
+conter antecipação: a tabela descreve, não identifica efeitos.
+
+{{< include tabelas/tab_cronologia.md >}}
+
+: Cronologia documentada e comportamento dos mercados ao redor de cada evento {#tbl-cronologia}
+
+\fonte{Eventos: IEO/FMI (2003, Ap. A3.2); BCB, Relatórios Anuais 1997 e 1998; memorandos de política econômica com o FMI. Mercados: BCB/SGS 1, 1178, 3546, 13621; Ipeadata (EMBI+). Elaboração própria (\texttt{src/35\_cronologia.py}).}
+
+A @fig-cronologia resume a trajetória. Houve três choques. Na crise asiática (outubro de 1997),
+as reservas caíram US\$ 8,2 bilhões no mês, e o Copom dobrou os juros em 30 de outubro, com a
+Selic indo de 19% para 46% ao ano. O pacote fiscal de 13 de novembro completou a resposta, e o
+capital voltou: as reservas atingiram US\$ 74,7 bilhões em abril de 1998. Na moratória russa
+(17 de agosto de 1998), o EMBI+ saltou de 757 para mais de 1.400 pontos-base, e só em setembro
+as reservas caíram US\$ 21,5 bilhões. A Selic voltou a 40%. O terceiro choque, em janeiro de
+1999, foi doméstico. Depois da moratória de 90 dias declarada pelo governador de Minas Gerais
+em 6 de janeiro, as reservas diárias caíram de US\$ 44,4 bilhões em 8 de janeiro para
+US\$ 39,7 bilhões em 15 de janeiro, e a banda caiu.
+
+![Reservas, Selic e EMBI+ com os eventos da cronologia, jul/1997--mar/1999.](../saidas/slides/cronologia_eventos.png){#fig-cronologia width=100%}
+
+\fonte{BCB (SGS 1178, 3546, 13621); Ipeadata (JPM366\_EMBI366). Datas: IEO/FMI (2003), Ap. A3.2; BCB, Relatório Anual 1998, cap. V.}
+
+## Pressão cambial: de juros para reservas
+
+O índice de pressão cambial de @eichengreen1995 soma a depreciação, a perda de reservas e a alta
+do diferencial de juros, com pesos que igualam a volatilidade dos três componentes. A @fig-emp mostra que o
+canal da pressão mudou ao longo da crise. Em novembro de 1997 a pressão apareceu nos juros. Em
+setembro de 1998, nos juros e nas reservas, quando o índice padronizado chegou a 4,1 desvios.
+Em janeiro de 1999, no câmbio. Entre o acordo com o FMI e a flutuação, os juros caíram enquanto
+as reservas continuavam a sair: a defesa deixou de usar juros e passou a usar reservas.
+
+![Índice de pressão cambial (Eichengreen, Rose e Wyplosz): mensal, jan/1995--mar/1999, e semanal, set/1998--mar/1999.](../saidas/slides/emp_pressao_cambial.png){#fig-emp width=100%}
+
+\fonte{BCB/SGS 1, 1178, 3546; FRED (DFF). Elaboração própria (\texttt{src/32\_pressao\_cambial.py}).}
+
+# Interpretação teórica {#sec-teoria}
+
+O enunciado pede pelo menos dois modelos do curso. Esta seção testa a primeira geração
+[@krugman1979; @flood1984] e a segunda [@obstfeld1994; @obstfeld1996] contra os dados e
+discute o que cada uma explica e o que deixa de fora.
+
+## Primeira geração: um teste explícito {#sec-g1}
+
+No modelo de primeira geração, o governo financia o déficit com crédito do banco central. Sob
+câmbio fixo, a base $M = D + S\,R$ é determinada pela demanda por moeda. O crédito doméstico
+$D$ que excede essa demanda vaza como perda de reservas $R$. O ataque ocorre quando a taxa
+sombra, $\tilde S = (D + S\,\underline{R}) / L(i^* + \mu)$, alcança a paridade. Daí saem três
+implicações testáveis.
+
+(a) **Monetização.** A emissão de base deve financiar parte relevante do déficit.
+
+(b) **Compensação** [@kouri1974]. Com capital móvel, $\Delta NFA_t = a + b\,\Delta NDA_t +
+e_t$ com $b = -1$. É uma condição necessária, não suficiente, porque a esterilização produz
+$b<0$ com a causalidade invertida, das reservas para o crédito. Por isso testamos Granger nas
+duas direções.
+
+(c) **Taxa sombra.** Se o crédito doméstico líquido do BC ($NDA = M - S\,R$) é negativo, as
+reservas recompram a base inteira. A taxa sombra fica abaixo da paridade para qualquer demanda
+por moeda, e o ataque de primeira geração não tem fundamento.
+
+{{< include tabelas/tab_g1.md >}}
+
+: Testes do modelo de primeira geração, jul/1995--dez/1998 (mensal) {#tbl-g1}
+
+\fonte{BCB (SGS 1, 3546, 4573); Ipeadata (BM12\_M0N12). $NFA$ = reservas (liquidez) $\times$ PTAX de fim de mês; $NDA = M0 - NFA$. Elaboração própria (\texttt{src/33\_primeira\_geracao.py}).}
+
+Os resultados estão na @tbl-g1 e na @fig-g1. A emissão de base financiou 16% do déficit
+nominal federal em 1998 e 18% em 1995--96. Em 1997 a razão sobe a 56%, mas a base daquele ano
+inclui mudanças de recolhimento compulsório e um déficit nominal menor. O coeficiente de
+compensação é $-0{,}71$ e rejeita $b=-1$ a 5%. Mais importante, a causalidade vai das reservas
+para o crédito doméstico ($p = 0{,}01$), não do crédito para as reservas ($p = 0{,}26$). É a
+assinatura da esterilização: o Banco Central comprava dólares e enxugava a liquidez com títulos,
+o inverso da história de Krugman. Por fim, o crédito doméstico líquido foi negativo em todos os
+42 meses, e as reservas nunca cobriram menos de 1,25 vez a base.
+
+![Balanço simplificado do Banco Central (R\$ bilhões) e cobertura das reservas sobre a base e sobre o passivo doméstico amplo.](../saidas/slides/g1_primeira_geracao.png){#fig-g1 width=100%}
+
+\fonte{BCB (SGS 1, 3546; Relatórios Anuais 1997--99); Ipeadata (BM12\_M0N12). Elaboração própria.}
+
+**Conclusão sobre a primeira geração.** No sentido estrito, com déficit financiado por moeda, o
+modelo não descreve o Brasil de 1998. O fundamento fiscal fraco, porém, estava lá (@sec-contexto),
+financiado com dívida curta e indexada em vez de moeda. Essa é a versão de "déficits
+prospectivos" de @burnside2001: o ataque antecipa a monetização ou a inflação futura que a
+trajetória da dívida tornaria inevitável. A @tbl-cobertura mostra que, no passivo que importa, a
+cobertura das reservas era de 0,15.
+
+## Segunda geração: dois regimes nos juros {#sec-g2}
+
+Nos modelos de segunda geração, o governo pesa o custo de defender o câmbio contra o de
+abandoná-lo, e as expectativas do mercado entram nesse custo. Há uma faixa de fundamentos em
+que dois equilíbrios coexistem: um calmo, com juros baixos e defesa barata, e um de ataque,
+com juros altos e defesa cara [@obstfeld1996]. @jeanne2000 mostram que esses modelos têm a
+forma reduzida de um Markov-switching. A expectativa de desvalorização alterna entre regimes,
+e a probabilidade de troca pode depender dos fundamentos.
+
+A variável é a expectativa de desvalorização embutida nos juros, em p.p. ao ano e com frequência
+semanal: Selic menos Fed funds menos o deslize recente da banda (o "prêmio total"); e esse
+mesmo prêmio menos o EMBI+ (o "prêmio cambial"). Estimamos um modelo linear AR(1) e um MS(2)
+com média e variância por regime [@hamilton1989]. Na versão com probabilidades de transição
+variáveis (TVTP), a probabilidade de troca depende da variação das reservas em três meses
+[@diebold1994]. A amostra vai de julho de 1995 a 8 de janeiro de 1999.
+
+{{< include tabelas/tab_markov.md >}}
+
+: Markov-switching na expectativa de desvalorização (semanal, jul/1995--jan/1999) {#tbl-markov}
+
+\fonte{BCB/SGS 1, 1178, 3546; FRED (DFF); Ipeadata (EMBI+). Elaboração própria (\texttt{src/30\_markov\_juros.py}).}
+
+Os dois regimes são nítidos (@tbl-markov). No prêmio total, a média é de 8,2 p.p. no regime
+calmo e 28,5 p.p. no de ataque, com desvio-padrão quatro vezes maior no segundo. A duração
+esperada é de 23 semanas no calmo e 13 no de ataque. A razão de verossimilhança contra o modelo
+linear é 129. Como os parâmetros de transição não são identificados sob a nula, a distribuição
+padrão não vale. Por isso fizemos um *bootstrap* paramétrico (446 réplicas válidas): o maior LR
+simulado foi 28,9 e o *p*-valor é 0,002. As probabilidades suavizadas (@fig-markov) põem o
+regime de ataque em novembro--dezembro de 1997 (probabilidade próxima de 1) e em
+setembro--outubro de 1998 (0,81 e 0,99), e de volta ao calmo em dezembro de 1998 (0,02).
+
+![Probabilidade suavizada do regime de ataque e expectativa de desvalorização embutida nos juros (semanal).](../saidas/slides/markov_probabilidades.png){#fig-markov width=100%}
+
+\fonte{Elaboração própria (\texttt{src/30\_markov\_juros.py}).}
+
+Três resultados delimitam o que o modelo diz.
+
+- **As reservas não movem a probabilidade de troca.** Na versão TVTP, os coeficientes da
+  variação das reservas não são significativos ($p = 0{,}79$ e $0{,}18$). Uma especificação
+  alternativa com o prazo médio das LTN também não melhora o ajuste (LR = 0,36). O ataque vinha
+  de fora, dos choques Ásia e Rússia, mais do que da trajetória das reservas.
+- **O fim da banda não aparece nos juros semanais.** Em dezembro de 1998 e janeiro de 1999 a
+  probabilidade de ataque estava em 0,02. Isso não é falha do modelo: depois do acordo com o FMI,
+  a defesa deixou de usar juros (@sec-dinamica). Na estimação diária, a probabilidade de ataque
+  em janeiro de 1999 sobe a 0,43 (@tbl-robustez).
+- **Robustez.** Os dois regimes sobrevivem à frequência diária, às amostras a partir de 1996 e
+  de 1997 e a um terceiro regime. Em todos os casos o AIC e o BIC preferem o modelo com mudança
+  de regime ao linear (@tbl-robustez). Com o deslize medido em 26 semanas, os rótulos dos regimes
+  se invertem, mas a separação permanece.
+
+{{< include tabelas/tab_robustez.md >}}
+
+: Robustez do Markov-switching (prêmio total) {#tbl-robustez}
+
+\fonte{Elaboração própria (\texttt{src/31\_markov\_robustez.py}).}
+
+## A ponte entre as gerações: a dívida indexada
+
+Nenhuma das duas gerações basta sozinha. A primeira acerta o fundamento, um fiscal inconsistente
+com a âncora, mas erra o mecanismo: não houve monetização. A segunda acerta o mecanismo, com
+equilíbrios múltiplos e um custo de defesa que cresce com o ataque, mas não diz por que o custo
+cresceu nem quando o governo desistiria. A dívida indexada liga as duas. Com 69% dos títulos na
+Selic e 21% no câmbio, a defesa com juros e a desvalorização evitada passavam direto para o
+fundamento fiscal (@tbl-custo-juros). Cada ataque contido com juros deixava a economia mais
+perto da zona em que o ataque se autorrealiza. A literatura de terceira geração sobre balanços
+[@chang2001] completa o quadro: o setor público assumiu o descasamento cambial que o setor
+privado não queria carregar. Isso protegeu os bancos depois da flutuação, mas a dívida pública
+saltou.
+
+# Resposta de política econômica {#sec-politica}
+
+A resposta teve duas fases. Na primeira, a defesa da banda: juros, medidas para atrair capital
+(o prazo mínimo de amortização dos empréstimos externos voltou a 12 meses em agosto de 1998) e o
+pacote internacional. O acordo *stand-by* foi anunciado em 13 de novembro de 1998 e aprovado em
+2 de dezembro. O FMI entrou com DES 13,0 bilhões (cerca de US\$ 18,1 bilhões), dentro de um apoio
+total de cerca de US\$ 41 bilhões com Banco Mundial, BID e bancos centrais coordenados pelo BIS.
+O programa previa primário consolidado de 2,6% do PIB em 1999 e a manutenção do regime cambial
+[@fmi1998mep]. O desembolso de dezembro levou as reservas de US\$ 41,2 para US\$ 44,6 bilhões, mas
+elas vazaram em semanas (@fig-resposta). A rejeição, pelo Congresso, dos aumentos de contribuição
+previdenciária e a moratória de Minas minaram a credibilidade do ajuste [@ieo2003, Ap. A3.2].
+
+![Resposta de política, diário, set/1998--dez/1999: câmbio, Selic, EMBI+ e reservas, com os eventos do acordo com o FMI, da flutuação e das metas de inflação.](../saidas/slides/resposta_virada_regime.png){#fig-resposta width=100%}
+
+\fonte{BCB/SGS 1, 1178, 13621; Ipeadata (EMBI+); eventos: FMI (PR 98/59; memorandos de 13/11/98, 08/03/99 e 02/07/99) e BIS (10/12/98), em \texttt{referencias/fontes\_fmi/cronologia\_politica.csv}. Elaboração própria (\texttt{src/50\_resposta\_politica.py}).}
+
+Na segunda fase, a âncora nova. O real flutuou e o programa foi revisto em 8 de março de 1999,
+com primário consolidado de pelo menos 3,1% do PIB em 1999 e metas de inflação no lugar da
+âncora cambial [@fmi1999mep]. A Selic chegou a 45% em março, e a PTAX atingiu o pico de
+R\$ 2,16 em 3 de março. A meta de primário de 1999 foi cumprida, e a inflação ao consumidor fechou
+1999 em 8,9% em doze meses (@fig-resposta-fiscal).
+
+![Depois da flutuação: superávit primário federal em 12 meses contra a meta de 1999 e IPCA em 12 meses contra as metas de inflação.](../saidas/slides/resposta_fiscal_inflacao.png){#fig-resposta-fiscal width=100%}
+
+\fonte{BCB/SGS 5783, 13522; metas: memorandos com o FMI de 08/03/1999 (par. 11) e 02/07/1999 (par. 17). Elaboração própria (\texttt{src/50\_resposta\_politica.py}).}
+
+**Custos.** O custo mais visível foi patrimonial. Com 21% dos títulos indexados ao câmbio, a
+dívida líquida federal passou de 22,9% do PIB em dezembro de 1998 para 30,0% em janeiro de 1999,
+e fechou 1999 em 26,8%. Sobre a atividade, um controle sintético [@abadie2010] compara a
+produção industrial e a inflação brasileiras com combinações de economias sem crise. O desvio
+médio da produção em 1999--2000 é de $-7{,}9$ pontos de índice e o da inflação, de
+$+2{,}0$ p.p. Nos dois casos, *p* = 0,62 no teste de permutação: o resultado brasileiro não se
+distingue do de países tratados por placebo (@tbl-sc). O PIB cresceu 0,3% em 1998 e 0,5% em
+1999 (SGS 7326). A recessão que as projeções mais pessimistas previam para 1999 não veio [@ieo2003].
+
+{{< include tabelas/tab_sc.md >}}
+
+: Controle sintético: produção industrial e inflação depois da flutuação {#tbl-sc}
+
+\fonte{OCDE/MEI via FRED; BCB/SGS. Elaboração própria (\texttt{src/60\_controle\_sintetico.py}).}
+
+# Avaliação contrafactual {#sec-contrafactual}
+
+Que políticas teriam reduzido a probabilidade ou a severidade da crise? O exercício é uma
+simulação contábil da dívida líquida federal, mensal, de 1996 a 1999. Ela é calibrada para
+reproduzir exatamente a trajetória observada,
+$$D_t = D_{t-1}(1 + r_t) + P_t + A_t,$$
+em que $r_t$ é a taxa implícita, $P_t$ o primário e $A_t$ o resíduo (câmbio sobre a dívida
+indexada, reconhecimento de passivos, privatizações). Cada cenário troca um elemento e mantém o
+resto igual ao observado.
+
+{{< include tabelas/tab_contrafactual.md >}}
+
+: Contrafactual da dívida líquida do Governo Federal e do BC (% do PIB) {#tbl-contrafactual}
+
+\fonte{BCB/SGS 4468, 4606, 4639, 4380. Elaboração própria (\texttt{src/40\_contrafactual.py}).}
+
+O resultado é assimétrico (@tbl-contrafactual, @fig-contrafactual). Com o primário que o Brasil
+fez em 1999 adotado desde 1996, a dívida teria terminado 1998 em 15,8% do PIB, não em 22,9%:
+7,1 p.p. a menos, o suficiente para tirar o país da zona em que o hiato fiscal crescia a cada
+defesa. Uma dívida menos indexada à Selic, com o repasse de 1995--97 em 1998, reduziria só
+0,3 p.p. Eliminar por completo as duas defesas com juros (Ásia e Rússia) reduziria 0,8 p.p.
+
+![Dívida líquida federal observada e nos cenários contrafactuais (% do PIB).](../saidas/slides/contrafactual_divida.png){#fig-contrafactual width=100%}
+
+\fonte{Elaboração própria (\texttt{src/40\_contrafactual.py}). Simulador interativo no app do trabalho.}
+
+Duas ressalvas limitam a leitura. A simulação é de equilíbrio parcial: não modela como juros,
+câmbio e fluxos de capital teriam reagido a um fiscal diferente. Com primário maior, os prêmios
+provavelmente seriam menores, o que reforça o cenário 1. Ela também não diz se a banda teria
+sobrevivido. O déficit externo de 4% do PIB e a cobertura de Greenspan-Guidotti abaixo de 1
+apontam que uma saída ordenada, com flutuação antecipada em um momento calmo como o início de
+1998, quando as reservas estavam em alta, era a alternativa de menor custo. A própria equipe do
+FMI defendia em 1998 uma desvalorização mais rápida ou uma banda mais larga [@ieo2003].
+
+# Conclusão {#sec-conclusao}
+
+A banda caiu porque a âncora cambial dependia de um ajuste fiscal que não veio. O papel de cada
+canal foi diferente:
+
+- **Política fiscal:** a causa de fundo. Sem primário, a dívida subiu de 12% para 23% do PIB e o
+  primário não reagiu à dívida. O financiamento foi com dívida curta e indexada, não com moeda:
+  o modelo de primeira geração clássico é rejeitado no mecanismo, mas não no fundamento.
+- **Juros:** o instrumento de defesa e o canal de transmissão. O mercado alternou entre um
+  regime calmo e um de ataque, e cada defesa, com a dívida na Selic, piorava o fiscal, como na
+  lógica de segunda geração.
+- **Reservas:** o colchão final. Eram amplas diante da base monetária e curtas diante das
+  obrigações externas de doze meses e da dívida pública. O pacote do FMI adiou a flutuação, mas
+  não a evitou.
+
+A saída combinou câmbio flutuante, metas de inflação e primário de 3% do PIB, o tripé que a
+banda não tinha. O contrafactual sugere que o fiscal de 1999, se antecipado, teria mudado a
+história. Juros mais baixos, sozinhos, não teriam.
+
+# Dados e reprodutibilidade {#sec-reproducao}
+
+Todas as séries vêm de fontes públicas e são baixadas por código: SGS/BCB, Ipeadata e FRED.
+Os números que só existem em documentos foram transcritos à mão, com quadro e página anotados
+no cabeçalho de cada arquivo em `referencias/`: composição da dívida, dívida externa, balanço de
+pagamentos e cronologias. O script `rodar_tudo.sh` reproduz o trabalho a partir de uma pasta de
+dados vazia. Código, dados e simulador:
+<https://github.com/vitorwilher/crise-cambial-brasil-1999> e
+<https://vitorwilher.shinyapps.io/crise-cambial-brasil-1999/>.
+
+# Referências {.unnumbered}
+
+::: {#refs}
+:::
