@@ -14,3 +14,5 @@ slides/**/*_files/
 !slides/maquina-de-escrever.html
 app/www/
 rsconnect-python/
+relatorio/*.pdf
+relatorio/*_files/

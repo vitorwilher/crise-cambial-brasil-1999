@@ -1,0 +1,26 @@
+# Cronologia da crise (bloco 3 do roteiro). Cada linha com a fonte documental.
+# IEO = FMI, Independent Evaluation Office (2003), "The IMF and Recent Capital Account Crises: Indonesia, Korea, Brazil",
+#       Appendix A3.2 "Brazil: Timeline of Major Events", p. 144 (fontes do IEO: Bloomberg, Reuters e FMI).
+#       https://www.imf.org/external/np/ieo/2003/cac/pdf/all.pdf (cópia local: ieo_2003_capital_account_crises.pdf)
+# BCB97 = Relatório Anual 1997, cap. II, p. 35-36; BCB98 = Relatório Anual 1998, cap. V, p. 115-116.
+# MEP = FMI, Memorando de Política Econômica de 13/11/1998 (par. 13 e 16) e de 08/03/1999 (par. 7).
+# A coluna "grafico" marca os eventos que entram na figura da cronologia (rótulo curto).
+data,evento,rotulo,grafico,fonte
+1997-10-28,Crise asiática derruba a bolsa e pressiona o real,Ásia,1,IEO A3.2
+1997-10-30,Copom eleva a TBC e a TBAN (o juro básico dobra),Copom dobra juro,0,BCB97 p. 35; MEP 13/11/1998 par. 13 (o IEO data a alta em 31/10)
+1997-11-13,Anúncio do pacote fiscal (receitas e cortes de gasto),Pacote fiscal,0,IEO A3.2; MEP 13/11/1998 par. 13
+1998-04-30,BC passa a ampliar a intrabanda cambial,,0,BCB98 cap. V
+1998-08-17,Moratória e desvalorização da Rússia,Rússia,1,IEO A3.2
+1998-08-24,Medidas para atrair capital externo (prazo mínimo de amortização volta a 12 meses),,0,IEO A3.2; BCB98 (Circular 2.834 de 24.8.98)
+1998-09-04,Moody's rebaixa o Brasil de B1 para B2,,0,IEO A3.2
+1998-09-17,Governo confirma negociação com o FMI,,0,IEO A3.2
+1998-10-04,Fernando Henrique reeleito no primeiro turno,Eleição,1,IEO A3.2
+1998-11-13,Anúncio do acordo stand-by com o FMI,Acordo FMI,1,IEO A3.2; MEP 13/11/1998
+1998-12-02,Diretoria do FMI aprova o stand-by de US$ 18.1 bi; Congresso rejeita aumentos de contribuição previdenciária,FMI aprova,0,IEO A3.2
+1998-12-18,Desembolso de US$ 4.7 bi do FMI e US$ 4.5 bi do BIS e do Japão,,0,IEO A3.2
+1999-01-06,Governador de Minas Gerais declara moratória de 90 dias da dívida com a União,Minas → banda → flutuação,1,IEO A3.2
+1999-01-13,Troca no comando do BC; banda diagonal endógena (Comunicado 6.560): limites de R$ 1.20 a 1.32,,1,IEO A3.2; BCB98 p. 115; MEP 08/03/1999 par. 7
+1999-01-15,BC anuncia que não intervirá no mercado de câmbio (Comunicado 6.563): o real flutua,,1,BCB98 p. 116; IEO A3.2; MEP 08/03/1999 par. 7
+1999-01-18,Comunicado 6.565 formaliza o fim do regime de bandas,,0,BCB98 p. 116; IEO A3.2
+1999-02-02,Juro a 39% a.a.; novo presidente do BC,,0,IEO A3.2
+1999-03-08,Programa revisto com o FMI; metas de inflação anunciadas,,0,IEO A3.2; MEP 08/03/1999

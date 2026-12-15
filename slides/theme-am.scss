@@ -341,3 +341,11 @@ $code-block-font-size: 0.5em;
 .reveal .fio { font-family: 'Inter', sans-serif; font-size: .5em; line-height: 1.35; color: #cfe3f5;
   border-left: 3px solid #03cdff; padding: .15em 0 .15em .6em; margin-top: .45em; max-width: 80%; }
 .reveal .fio strong { color: #03cdff; font-weight: 600; }
+
+// "Como ler" o gráfico: legenda em linguagem simples, para quem não é da área
+.reveal .ler { font-family: 'Inter', sans-serif; font-size: .46em; line-height: 1.4; color: #e6eef7;
+  background: rgba(111,182,238,.08); border-radius: 8px; padding: .4em .7em; margin-top: .35em; max-width: 92%; }
+.reveal .ler strong { color: #6fb6ee; font-weight: 600; }
+.reveal .fig-media img { max-height: 425px; }
+.reveal .abertura { font-size: 1.05em; line-height: 1.45; max-width: 88%; }
+.reveal .abertura strong { color: #03cdff; }

@@ -1,0 +1,17 @@
+# Posição externa do Brasil, 1994-1999, US$ milhões. Transcrito à mão dos Relatórios Anuais do BCB.
+# Vale a safra MAIS RECENTE de cada número (os relatórios revisam os anos anteriores):
+#  - dívida externa (total, médio e longo prazo, curto prazo), posição de dezembro:
+#      1995-1999: Relatório 1999, Quadro 5.20 (p. 155); 1994: Relatório 1998, Quadro 5.11 (p. 145).
+#      O Relatório 1998 dava a dívida de 1998 como 235.058 (estimada); o de 1999 a revisou para 241.644.
+#  - exportações FOB, transações correntes e amortizações de médio e longo prazo PAGAS (balanço de pagamentos):
+#      1998-1999: Relatório 1999, Quadro 5.3 (p. 125); 1997: Relatório 1998, Quadro 5.2;
+#      1996: Relatório 1997, Quadro 4.2 (p. 107). Em 1999 há ainda 4.196 de amortizações refinanciadas (não incluídas).
+#      O Relatório 1998 dava amortizações pagas de 33.587 em 1998; o de 1999 as revisou para 30.677.
+# URLs: https://www.bcb.gov.br/pec/boletim/banual99/rel1999cap5p.pdf ; .../banual98/rel1998cap5p.pdf ; .../banual97/rel97-4p.pdf
+ano,divida_total,divida_mlp,divida_cp,exportacoes,transacoes_correntes,amortizacoes_pagas
+1994,148295,119668,28627,,,
+1995,159256,128732,30524,,,
+1996,179935,142148,37787,47747,-23137,14419
+1997,199998,163283,36715,52990,-32426,26021
+1998,241644,215215,26429,51140,-33616,30677
+1999,241056,212795,28261,48011,-24374,45353

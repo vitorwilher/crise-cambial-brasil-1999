@@ -76,6 +76,16 @@ def main() -> None:
     pd.DataFrame(fiscal).to_csv(DADOS / "fiscal_mensal.csv", index_label="data")
     mensal.update({f"fiscal:{n}": v for n, v in fiscal.items()})
 
+    # Blocos 1-2 e 4: posição externa e balanço do BC (Ipeadata, fonte BCB).
+    # Transações correntes no BPM6 (a série mensal começa em jan/1995; a
+    # anual da época, no BPM5, está transcrita em referencias/fontes_externo).
+    # Base monetária restrita, fim de período, R$ milhões.
+    externo = {"tc_mensal": ipea("BPAG12_TC12"),
+               "tc_12m_pib": ipea("BPAG12_TCPIB12"),
+               "base_monetaria": ipea("BM12_M0N12")}
+    pd.DataFrame(externo).to_csv(DADOS / "externo_mensal.csv", index_label="data")
+    mensal.update({f"fiscal:{n}": v for n, v in externo.items()})
+
     for nome, s in series.items():
         s.rename(nome).to_csv(DADOS / f"{nome}_diario.csv", index_label="data")
     for nome, s in mensal.items():
