@@ -5,4 +5,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p app/www
 cp slides/apresentacao/slides.html app/www/slides.html
+cp relatorio/relatorio.pdf app/www/relatorio.pdf
+cp "../Listas/Lista01_Resolucao.pdf" app/www/lista01_resolucao.pdf
 rsconnect deploy shiny app -n vitorwilher --title crise-cambial-brasil-1999
