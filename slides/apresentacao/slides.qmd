@@ -3,7 +3,11 @@ title: "Brasil, 1999: por que a banda cambial caiu?"
 subtitle: "Dívida Soberana e Câmbio · FGV EPGE · Trabalho final"
 author:
   - name: "Vítor Wilher"
-    affiliation: "Candidato ao PhD em Economia pela EPGE/FGV"
+    affiliations:
+      - name: "Candidato ao PhD em Economia pela EPGE/FGV"
+      - name: "Líder Técnico em IA Generativa na Análise Macro"
+      - name: "Bacharel e Mestre em Economia pela UFF"
+      - name: "Especialista em IA Generativa pela PUC-Rio"
 lang: pt-BR
 format:
   revealjs:

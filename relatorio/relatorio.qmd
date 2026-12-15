@@ -1,7 +1,7 @@
 ---
 title: "Brasil, 1999: por que a banda cambial caiu?"
 subtitle: "Reservas, juros e política fiscal no colapso do regime de bandas"
-author: "Vítor Wilher"
+author: "Vítor Wilher\\thanks{Candidato ao PhD em Economia pela EPGE/FGV. Líder Técnico em IA Generativa na Análise Macro. Bacharel e Mestre em Economia pela UFF. Especialista em IA Generativa pela PUC-Rio.}"
 date: today
 date-format: long
 lang: pt
